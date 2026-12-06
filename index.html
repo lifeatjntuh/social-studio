@@ -279,6 +279,9 @@ var TEMPLATES=[
  {id:"carousel-end",name:"Carousel End / CTA",format:"portrait",group:"Carousel · Portrait",sizeLabel:"1080 × 1350",desc:"Last slide: plum ground, round-font sign-off and pills for Instagram + WhatsApp Channel.",defaultColor:"blue",
   fields:[{key:"index",label:"Slide number",type:"text"},{key:"total",label:"Total slides",type:"text"},{key:"title",label:"Sign-off",type:"textarea"}],
   defaults:{index:"5",total:"5",title:"See you on campus."}},
+ {id:"cta",name:"CTA / Call to Action",format:"portrait",group:"Carousel · Portrait",sizeLabel:"1080 × 1350",desc:"Flexible call to action for any ask: headline, instruction line, 3D object and one button chip. Use it as the last slide of a carousel or on its own.",defaultColor:"plum",
+  fields:[{key:"index",label:"Slide number",type:"text"},{key:"total",label:"Total slides",type:"text"},{key:"title",label:"Headline",type:"textarea"},{key:"body",label:"Instruction",type:"textarea"},{key:"object",label:"3D object",type:"object"},{key:"button",label:"Button text",type:"text"}],
+  defaults:{index:"5",total:"5",title:"Got a campus photo to share?",body:"Comment 'upload' and we will DM you the link to upload it.",object:"camera",button:"Follow @lifeatjntuh"}},
  {id:"story-event",name:"Story · Event",format:"story",group:"Stories · Vertical",sizeLabel:"1080 × 1920",desc:"Event promo for Stories + WhatsApp Status: pastel, club pill, grotesk title, chips and a link-sticker slot inside the safe zone.",defaultColor:"blue",
   fields:[{key:"title",label:"Event title (grotesk)",type:"text"},{key:"club",label:"Club / host",type:"text"},{key:"date",label:"Date",type:"text"},{key:"venue",label:"Venue",type:"text"},{key:"object",label:"3D object",type:"object"}],
   defaults:{title:"Open Mic",club:"Cultural Club",date:"Sun, Nov 15",venue:"Amphitheatre",object:"camera"}},
@@ -569,6 +572,15 @@ function canvasHTML(tid,f,color,transforms,sizeVariant){
      +'<div style="display:flex;align-items:center;justify-content:space-between;gap:.5rem">'+handleHTML(true)+chipHTML(g("index","5")+"/"+g("total","5"),"glass")+'</div>'
      +'<h3 class="font-heading" style="font-weight:700;font-size:'+u(128)+';margin:auto 0 0;line-height:.92">'+esc(g("title",""))+'</h3>'
      +'<div style="display:flex;flex-direction:column;align-items:flex-start;gap:'+u(16)+';margin-top:'+u(48)+'">'+chipHTML("Follow @lifeatjntuh","pink")+chipHTML("Join our WhatsApp Channel · Link in bio")+'</div></div>');
+   case "cta": return frameHTML("portrait",PLUM,true,
+     '<img data-pan="object" src="'+objSrc(g("object","camera"))+'" alt="" style="position:absolute;right:'+u(60)+';top:'+u(220)+';width:'+u(420)+';'+objStyle(tx("object"),"")+'" />'
+     +'<div style="position:absolute;inset:0;display:flex;flex-direction:column;'+PAD+'">'
+     +'<div style="display:flex;align-items:center;justify-content:space-between;gap:.5rem">'+handleHTML(true)+chipHTML(g("index","5")+"/"+g("total","5"),"glass")+'</div>'
+     +'<div style="margin-top:auto">'
+     +'<h3 class="font-heading" style="font-weight:700;font-size:'+u(128)+';margin:0;line-height:.92">'+esc(g("title",""))+'</h3>'
+     +(g("body","")?'<p style="font-weight:500;font-size:'+u(40)+';margin:'+u(28)+' 0 0;max-width:'+u(880)+';line-height:1.3;white-space:pre-line;color:rgba(255,255,255,0.88)">'+esc(g("body",""))+'</p>':'')
+     +(g("button","")?'<div style="margin-top:'+u(48)+'">'+chipHTML(g("button",""),"pink")+'</div>':'')
+     +'</div></div>');
    case "story-event": return frameHTML("story",pastel,false,
      '<div style="position:absolute;inset:0;display:flex;flex-direction:column;'+SPAD+'">'
      +'<div style="display:flex;align-items:center;justify-content:space-between;gap:.5rem">'+handleHTML(false)+chipHTML(g("club","Club"),"dark")+'</div>'
@@ -650,8 +662,8 @@ function render(){
    The Studio's existing editor always edits the ACTIVE slide: editing.fields /
    editing.color / editing.transforms mirror slides[activeSlide], and are
    written back into the slide whenever you switch, add, save or download. ---------- */
-var CAROUSEL_TYPES=["carousel-cover","carousel-feature","carousel-steps","news-wrap-cover","news-wrap-item","news-wrap-item-text","news-wrap-item-fullbleed","news-wrap-item-contain","news-wrap-end","carousel-photo","carousel-end"];
-var CAROUSEL_TYPE_LABELS={"carousel-cover":"Cover","carousel-feature":"Feature","carousel-steps":"Steps","news-wrap-cover":"News Wrap · Cover","news-wrap-item":"News Wrap · Item","news-wrap-item-text":"News Wrap · Item (Text)","news-wrap-item-fullbleed":"News Wrap · Item (Full Bleed)","news-wrap-item-contain":"News Wrap · Item (Photo in Area)","news-wrap-end":"News Wrap · End","carousel-photo":"Photo · Full Bleed","carousel-end":"End / CTA"};
+var CAROUSEL_TYPES=["carousel-cover","carousel-feature","carousel-steps","news-wrap-cover","news-wrap-item","news-wrap-item-text","news-wrap-item-fullbleed","news-wrap-item-contain","news-wrap-end","carousel-photo","carousel-end","cta"];
+var CAROUSEL_TYPE_LABELS={"carousel-cover":"Cover","carousel-feature":"Feature","carousel-steps":"Steps","news-wrap-cover":"News Wrap · Cover","news-wrap-item":"News Wrap · Item","news-wrap-item-text":"News Wrap · Item (Text)","news-wrap-item-fullbleed":"News Wrap · Item (Full Bleed)","news-wrap-item-contain":"News Wrap · Item (Photo in Area)","news-wrap-end":"News Wrap · End","carousel-photo":"Photo · Full Bleed","carousel-end":"End / CTA","cta":"CTA"};
 function isCarouselId(id){return CAROUSEL_TYPES.indexOf(id)>=0;}
 function isCarouselDraft(e){return !!e&&(isCarouselId(e.template_id)||(e.slides&&e.slides.length>0));}
 function cloneFields(f){var o={},k;if(f)for(k in f)o[k]=f[k];return o;}
@@ -1370,6 +1382,18 @@ async function renderPNGForDraft(draft,btn){
       drawText(ctx,g("title",""),P,H-P-64-16-64-48-260,128,'"Fredoka",sans-serif',700,"#ffffff",880,"left",0.95);
       drawChipC(ctx,"Follow @lifeatjntuh",P,H-P-64-16-64,"pink");
       drawChipC(ctx,"Join our WhatsApp Channel · Link in bio",P,H-P-64);
+    } else if(tpl.id==="cta"){
+      ctx.fillStyle=PLUM;ctx.fillRect(0,0,W,H);
+      var ob=await loadImg(objSrc(g("object","camera"))).catch(function(){return null;});if(ob)drawContainTx(ctx,ob,W-60-210,220+210,420,rtx("object"));
+      if(logo)drawHandleC(ctx,logo,P,P,true);
+      drawChipC(ctx,g("index","5")+"/"+g("total","5"),W-P-chipW(ctx,g("index","5")+"/"+g("total","5")),P,"glass");
+      var btn=g("button",""),body=g("body",""),title=g("title","");
+      var bodyH=0;if(body){setFont(ctx,40,500,'"Plus Jakarta Sans",sans-serif');bodyH=wrapLines(ctx,body,880).length*40*1.3;}
+      var titleH=0;if(title){setFont(ctx,128,700,'"Fredoka",sans-serif');titleH=wrapLines(ctx,title,880).length*128*0.95;}
+      var cursor=H-P;
+      if(btn){drawChipC(ctx,btn,P,cursor-64,"pink");cursor-=64+48;}
+      if(body){var bTop=cursor-bodyH;drawText(ctx,body,P,bTop,40,'"Plus Jakarta Sans",sans-serif',500,"rgba(255,255,255,0.88)",880,"left",1.3);cursor=bTop-28;}
+      if(title)drawText(ctx,title,P,cursor-titleH,128,'"Fredoka",sans-serif',700,"#ffffff",880,"left",0.95);
     } else if(tpl.id==="photo-day"||tpl.id==="carousel-photo"){
       /* Seamless full bleed: photo edge to edge, only handle + credit */
       var phF=await loadImg(photoSrc(g("photo",tpl.id==="photo-day"?"jubilee":"ilove"))).catch(function(){return null;});
