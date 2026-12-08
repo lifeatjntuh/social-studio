@@ -277,8 +277,8 @@ var TEMPLATES=[
   fields:[{key:"index",label:"Slide number",type:"text"},{key:"total",label:"Total slides",type:"text"},{key:"photo",label:"Photo",type:"photo"},{key:"credit",label:"Photographer credit",type:"text"}],
   defaults:{index:"3",total:"5",photo:"ilove",credit:"Photo: Anonymous"}},
  {id:"carousel-end",name:"Carousel End / CTA",format:"portrait",group:"Carousel · Portrait",sizeLabel:"1080 × 1350",desc:"Last slide: plum ground, round-font sign-off and pills for Instagram + WhatsApp Channel.",defaultColor:"blue",
-  fields:[{key:"index",label:"Slide number",type:"text"},{key:"total",label:"Total slides",type:"text"},{key:"title",label:"Sign-off",type:"textarea"}],
-  defaults:{index:"5",total:"5",title:"See you on campus."}},
+  fields:[{key:"index",label:"Slide number",type:"text"},{key:"total",label:"Total slides",type:"text"},{key:"title",label:"Sign-off",type:"textarea"},{key:"object",label:"3D object",type:"object"}],
+  defaults:{index:"5",total:"5",title:"See you on campus.",object:"at"}},
  {id:"cta",name:"CTA / Call to Action",format:"portrait",group:"Carousel · Portrait",sizeLabel:"1080 × 1350",desc:"Flexible call to action for any ask: headline, instruction line, 3D object and one button chip. Use it as the last slide of a carousel or on its own.",defaultColor:"plum",
   fields:[{key:"index",label:"Slide number",type:"text"},{key:"total",label:"Total slides",type:"text"},{key:"title",label:"Headline",type:"textarea"},{key:"body",label:"Instruction",type:"textarea"},{key:"object",label:"3D object",type:"object"},{key:"button",label:"Button text",type:"text"}],
   defaults:{index:"5",total:"5",title:"Got a campus photo to share?",body:"Comment 'upload' and we will DM you the link to upload it.",object:"camera",button:"Follow @lifeatjntuh"}},
@@ -567,7 +567,7 @@ function canvasHTML(tid,f,color,transforms,sizeVariant){
      +'<div style="position:absolute;left:'+u(56)+';top:'+u(56)+'">'+handleHTML(true)+'</div>'
      +'<div style="position:absolute;left:'+u(56)+';bottom:'+u(52)+'"><span style="display:inline-flex;align-items:center;border-radius:999px;font-size:'+u(27)+';font-weight:600;padding:'+u(12)+' '+u(24)+';background:rgba(31,18,53,0.42);color:rgba(255,255,255,0.94);backdrop-filter:blur(6px)">'+esc(g("credit",""))+'</span></div>');
    case "carousel-end": return frameHTML("portrait",PLUM,true,
-     '<img data-pan="object" src="'+OBJECTS[0].src+'" alt="" style="position:absolute;right:'+u(60)+';top:'+u(220)+';width:'+u(420)+';'+objStyle(tx("object"),"")+'" />'
+     '<img data-pan="object" src="'+objSrc(g("object","at"))+'" alt="" style="position:absolute;right:'+u(60)+';top:'+u(220)+';width:'+u(420)+';'+objStyle(tx("object"),"")+'" />'
      +'<div style="position:absolute;inset:0;display:flex;flex-direction:column;'+PAD+'">'
      +'<div style="display:flex;align-items:center;justify-content:space-between;gap:.5rem">'+handleHTML(true)+chipHTML(g("index","5")+"/"+g("total","5"),"glass")+'</div>'
      +'<h3 class="font-heading" style="font-weight:700;font-size:'+u(128)+';margin:auto 0 0;line-height:.92">'+esc(g("title",""))+'</h3>'
@@ -1376,7 +1376,7 @@ async function renderPNGForDraft(draft,btn){
       drawText(ctx,g("site","lifeatjntuh.web.app"),P,997,46,'"Plus Jakarta Sans",sans-serif',800,"#ffffff",936,"center",1.0);
     } else if(tpl.id==="carousel-end"){
       ctx.fillStyle=PLUM;ctx.fillRect(0,0,W,H);
-      var at2=await loadImg(OBJECTS[0].src).catch(function(){return null;});if(at2)drawContainTx(ctx,at2,W-60-210,220+210,420,rtx("object"));
+      var at2=await loadImg(objSrc(g("object","at"))).catch(function(){return null;});if(at2)drawContainTx(ctx,at2,W-60-210,220+210,420,rtx("object"));
       if(logo)drawHandleC(ctx,logo,P,P,true);
       drawChipC(ctx,g("index","5")+"/"+g("total","5"),W-P-chipW(ctx,g("index","5")+"/"+g("total","5")),P,"glass");
       drawText(ctx,g("title",""),P,H-P-64-16-64-48-260,128,'"Fredoka",sans-serif',700,"#ffffff",880,"left",0.95);
